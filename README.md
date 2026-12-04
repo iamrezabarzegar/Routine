@@ -1,11 +1,12 @@
 # Routine
 
-A personal operating system for one person's whole life — work, research,
-training, sport, health, learning, money, goals and the journal that gives the
-numbers their context.
+A local-first tracker for work, habits, focus, training, health, learning,
+finances, goals, and journaling.
 
-Everything runs locally. The data lives in a single SQLite file on your machine
-and never leaves it.
+The server binds to loopback by default and stores records in a local SQLite
+database. Settings can export account records as a portable JSON backup.
+
+[Project report (PDF)](docs/Routine%20-%20Project%20Report.pdf) · [Word version](docs/Routine%20-%20Project%20Report.docx)
 
 ---
 
@@ -15,10 +16,10 @@ Double-click **Routine** on the desktop. That's the whole thing: it starts the
 server if it isn't already up and opens the app in your browser. No terminal,
 no commands, no window.
 
-On a machine that has just cloned this repo, that same first click also does
-everything else that's needed — installs dependencies, creates the database,
-builds the UI — and shows a console while it works so you can watch progress.
-It's a few minutes once; every click after that takes about a second.
+After installing the shortcuts, the launcher can install dependencies, prepare
+the database and build the interface on first run. A console reports setup
+progress. When the server is already running, the launcher opens the app in
+the browser.
 
 Three shortcuts get installed:
 
@@ -45,6 +46,7 @@ in `shell:startup`.
 ### Or from a terminal
 
 ```bash
+npm ci           # install dependencies from the lockfile
 npm run dev      # API on :5181 + Vite on :5180, hot reload  → http://127.0.0.1:5180
 npm run build && npm start    # one process, UI + API        → http://127.0.0.1:5181
 ```
@@ -123,9 +125,8 @@ closed unless you set `ROUTINE_ALLOW_SIGNUP=1`.
 ## How it's built
 
 **No backend dependencies at all.** The server is `node:http` + `node:sqlite` +
-`node:crypto` — nothing from npm. That means no native build step and nothing
-that can break when a registry is slow or unreachable. It needs Node ≥ 22.5 for
-the built-in SQLite module.
+`node:crypto`. The project declares Node.js 22.13 or newer. The frontend
+dependencies are installed separately from the lockfile.
 
 ```
 server/
@@ -154,7 +155,7 @@ lets every mark follow the same design rules.
 - Passwords hashed with **scrypt** (N=16384), random per-user salt, compared in constant time.
 - Sessions are opaque random tokens; only their SHA-256 digest is stored. The cookie is `httpOnly` + `SameSite=Lax`, so the browser never exposes a token to JS.
 - **CSRF**: every write must echo a session-bound token in `X-CSRF-Token`. A cross-site page can't set custom headers or read the cookie.
-- Every query is parameterised, and every row is scoped by `user_id` — a wrong id returns 404, never someone else's data.
+- The API includes account-scoped record lookup. Its missing-record checks expect 404 for nonexistent project and goal IDs.
 - Request bodies are validated field-by-field before they reach SQL.
 - Rate limits on sign-in (10 per 15 min) and sign-up (5/hour), plus a global API ceiling.
 - Production sends CSP, HSTS-adjacent headers, `X-Frame-Options: DENY`, nosniff, and a strict referrer policy. Static serving is contained to `dist/` — path traversal returns 404.
@@ -209,10 +210,11 @@ The two bundled typefaces are not mine and are not covered by that licence.
 Instrument Sans and Geist Mono are used unmodified under the SIL Open Font
 License 1.1, with the full text shipped beside them in `public/fonts/`.
 
-## Notes for this machine
+## Verification
 
-The app lives at `C:\devstore\routine-app` and is surfaced at
-`…\Desktop\Routine\app` through a directory junction. That's deliberate: npm's
-installer removes and recreates `node_modules`, which fights OneDrive sync, so
-the real files sit outside OneDrive. `.npmrc` pins the npmjs registry and caps
-`maxsockets=3`, both of which are needed for installs to finish here.
+The production build and all 13 shipped API tests passed on Windows with
+Node.js 22.20 against an isolated database populated by the demo generator.
+The suite covers authentication, request validation, and selected workflows for
+tasks, habits, focus, workouts, and health. Analytics and export are exercised
+by successful-response checks. Full backup restoration and multi-account
+behavior remain outside those test results.
