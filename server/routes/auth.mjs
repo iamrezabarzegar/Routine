@@ -4,6 +4,7 @@ import { hashPassword, verifyPassword, createSession, destroySession } from '../
 import { validate, f } from '../validate.mjs';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TIMING_REFERENCE = hashPassword('placeholder-timing-equaliser');
 
 const DEFAULT_SETTINGS = {
   theme: 'dark',
@@ -90,7 +91,7 @@ export default function registerAuth(api) {
     const user = get('SELECT * FROM users WHERE email = ?', data.email);
     // Always run a verification so a missing account and a wrong password
     // take the same amount of time.
-    const reference = user?.password_hash || hashPassword('placeholder-timing-equaliser');
+    const reference = user?.password_hash || TIMING_REFERENCE;
     const ok = verifyPassword(data.password, reference);
     if (!user || !ok) throw unauthorized('Email or password is incorrect');
 
