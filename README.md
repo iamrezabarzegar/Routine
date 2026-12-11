@@ -91,7 +91,7 @@ I ran these checks on 9 December 2026 on Linux x86-64 with Node.js 22.23.4 and n
 | `SEED_PASSWORD=change-me-please npm run seed` | created `you@example.com` with 140 days of fictional history |
 | `npm test` against a production server, test-file defaults | 13 of 13 tests passed |
 | `npm test` with the CI account (`ci@example.com`, `ci-test-password`) | 13 of 13 tests passed |
-| 16 sign-ins each with an unknown email and a wrong password | medians 48.4 ms and 47.2 ms |
+| 16 sign-in attempts each with an unknown email and a wrong password | medians 48.4 ms and 47.2 ms |
 | `npm run dev` | API answered on port 5181 and Vite on port 5180, with `/api` proxied |
 
 The seed is deterministic but anchored to the current date, so its counts change slightly from day to day. On 9 December 2026 it created 5 projects, 79 tasks, 9 habits with 716 habit logs, 431 focus sessions, 51 workouts with 816 sets, 31 sport sessions, 140 health entries, 57 study sessions, 10 readings, 264 transactions, 8 goals and 44 journal entries.
@@ -122,7 +122,7 @@ SEED_PASSWORD=pick-a-password npm run seed
 $env:SEED_PASSWORD='pick-a-password'; npm run seed
 ```
 
-`SEED_EMAIL` (default `you@example.com`) and `SEED_NAME` (default `You`) are optional. `npm run reset`, run with the same variables, wipes the demo account and seeds it again, and **Settings > Erase all my data** clears everything except the account.
+`SEED_EMAIL` (default `you@example.com`) and `SEED_NAME` (default `You`) are optional. `npm run reset`, run with the same variables, wipes the demo account's records and seeds it again, and **Settings > Erase all my data** clears everything except the account.
 
 For development, `npm run dev` starts the API on port 5181 and Vite on port 5180 with hot reload; open `http://127.0.0.1:5180`.
 
